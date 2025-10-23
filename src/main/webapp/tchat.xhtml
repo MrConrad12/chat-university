@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <title>Tchat en Temps Réel</title>
+    <style>
+        /* ... (Votre CSS) ... */
+        .message-list { 
+            height: 350px; 
+            overflow-y: auto; 
+            border: 1px solid #ccc; 
+            padding: 10px; 
+            display: flex;
+            flex-direction: column-reverse;
+        }
+        .message { margin-top: 5px; padding: 5px; border-bottom: 1px dotted #eee; }
+        .auteur { font-weight: bold; color: navy; }
+        .date { font-size: 0.8em; color: gray; margin-left: 10px; }
+        .controls { margin-top: 15px; }
+        .userIdLabel { font-size: 0.9em; margin-right: 10px; }
+    </style>
+    
+    <script>
+        // Injection de l'ID utilisateur (nombre)
+        var currentUserId = #{tchatBean.currentUserId != null ? tchatBean.currentUserId : 0};
+        // Injection du Context Path (chaîne)
+        var contextPath = '#{request.contextPath}'; 
+    </script>
+    
+    <script src="#{request.contextPath}/resources/js/tchat.js"></script> 
+    <h:outputStylesheet library="css" name="tchat.css" />
+</h:head>
+<h:body onload="connectWebSocket()">
+    <h2>Tchat de l'Université</h2>
+
+    <div class="message-list" id="messageArea">
+        <ui:repeat value="#{tchatBean.derniersMessages}" var="msg">
+            <div class="message">
+                <span class="auteur">#{msg.auteur.nom}</span>
+                <span class="date"><h:outputText value="#{msg.dateEnvoi}">
+                    <f:convertDateTime pattern="HH:mm:ss" />
+                </h:outputText></span> : 
+                #{msg.texte}
+            </div>
+        </ui:repeat>
+    </div>
+
+    <div class="controls">
+        <h:form id="tchatForm">
+            <span class="userIdLabel">Auteur ID: <h:outputText value="#{tchatBean.currentUserId}"/></span>
+            <h:inputText id="messageInput" value="" size="60" required="true" onkeydown="if(event.keyCode === 13) { sendMessage(); return false; }" />
+            <button type="button" onclick="sendMessage()">Envoyer</button>
+        </h:form>
+        
+        <h:form>
+             Changer d'auteur (Test):
+             <h:selectOneMenu value="#{tchatBean.currentUserId}">
+                <f:selectItem itemLabel="1: EtudiantTest" itemValue="1"/>
+                <f:selectItem itemLabel="2: EtudiantDeux" itemValue="2"/>
+             </h:selectOneMenu>
+             <h:commandButton value="Sélectionner"/>
+        </h:form>
+    </div>
+</h:body>
+</html>
